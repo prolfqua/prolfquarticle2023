@@ -40,13 +40,16 @@ jobs:
       - uses: r-lib/actions/setup-tinytex@v2
         if: matrix.r-version == 'release'
 
-      - name: Render the article
+      - name: Render the article and supplement
         if: matrix.r-version == 'release'
-        run: make paper
+        run: make paper supplement
 
       - uses: actions/upload-artifact@v4
         if: matrix.r-version == 'release'
         with:
-          name: paper
-          path: paper.pdf
+          name: article
+          path: |
+            paper.pdf
+            prolfqua_supplement.pdf
+            prolfqua_supplement.html
           if-no-files-found: error

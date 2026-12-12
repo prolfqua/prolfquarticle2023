@@ -11,9 +11,12 @@ From a checkout, install the rendering packages listed in [DESCRIPTION](DESCRIPT
 
 ```sh
 make paper
+make supplement
 ```
 
-The build renders [paper.Rmd](inst/article/paper.Rmd) to `paper.pdf` and installs `prolfqua` 1.5.0 into the checkout's `lib/` on first use. That release provides the `Benchmark` class used by the saved results. The supplement, SIB, and poster sources are archived alongside the paper.
+The build renders [paper.Rmd](inst/article/paper.Rmd) to `paper.pdf` and [the supplement](inst/article/prolfqua_supplement.Rmd) to `prolfqua_supplement.pdf` and `prolfqua_supplement.html`. Both targets install `prolfqua` 1.5.0 into the checkout's `lib/` on first use. That release provides the `Benchmark` class used by the saved results.
+
+The supplement uses the [2023 benchmark snapshots](https://github.com/prolfqua/prolfquabenchmark/tree/eae09be6cc9f20d24edcb4ef68340e85f8998d22/inst/Benchresults), the two-factor yeast example from `prolfqua` 1.0.0, and plotting data derived from the original IonStar MaxQuant data (PXD003881). The supplement includes the code used to prepare the IonStar plotting data. The SIB and poster sources are archived alongside the paper.
 
 ## Install the materials
 

@@ -6,10 +6,11 @@
 \alias{prolfquarticle2023-package}
 \title{Reproduction Materials for the 2023 prolfqua Article}
 \description{
-The \code{article} directory contains the manuscript and its inputs. Use
+The \code{article} directory contains the manuscript, supplement, and their inputs. Use
 \code{system.file("article", package = "prolfquarticle2023")} to locate it.
-From a repository checkout, run \verb{make paper} to render the manuscript with
-the historical prolfqua release required by the saved benchmark objects.
+From a repository checkout, run \verb{make paper} or \verb{make supplement} to render
+either document with the historical prolfqua release required by the saved
+benchmark objects.
 }
 \seealso{
 Useful links:

@@ -11,6 +11,8 @@
 ^docs$
 ^paper\.(pdf|tex|html)$
 ^paper_files$
+^prolfqua_supplement\.(pdf|tex|html)$
+^prolfqua_supplement_files$
 ^_bookdown_files$
 ^.*\.log$
 ^.*\.Rcheck$

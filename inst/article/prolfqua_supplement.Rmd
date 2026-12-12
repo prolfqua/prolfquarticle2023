@@ -25,9 +25,13 @@ output:
   bookdown::pdf_document2:
     toc: yes
     number_sections: false
-    pandoc_args:
+    pandoc_args: &author_filters
       - '--lua-filter=scholarly-metadata.lua'
       - '--lua-filter=author-info-blocks.lua'
+  bookdown::html_document2:
+    toc: yes
+    number_sections: false
+    pandoc_args: *author_filters
 abstract: |
   This document contains the supplements for the prolfqua manuscript available
   through \url{https://doi.org/10.1101/2022.06.07.494524}.
@@ -53,10 +57,11 @@ Biocpkg <- function(pkg, label = NULL){
 }
 
 knitr::opts_chunk$set(echo = FALSE, error = FALSE, warning = FALSE, message = FALSE)
+knitr::opts_knit$set(kable.force.latex = TRUE)
+set.seed(10)
 ```
 
-The *R* markdown file, with all the *R* code used to produce this pdf-document can be found here :   [prolfqua_supplement.Rmd](https://github.com/wolski/prolfquabenchmark/blob/main/inst/MyArticle/prolfqua_supplement.Rmd).
-To replicated the analysis you need to install the *prolfquabenchmark* *R* package.
+The [R Markdown source](https://github.com/prolfqua/prolfquarticle2023/blob/main/inst/article/prolfqua_supplement.Rmd) and the saved benchmark results are included in the `prolfquarticle2023` repository. Run `make supplement` from a checkout to render this document.
 
 # Material S1: How to Install *prolfqua* and *prolfquabenchmark*
 
@@ -129,15 +134,13 @@ ISMpeptide$what[ISMpeptide$what == "statistic"] <- "t_statistic"
 ISMpeptide |> 
   knitr::kable(
     digits = 1, 
-    caption = "Results of the DEA beanchmark for IonStar/MaxQuant/peptide.txt",
-    format = "latex")
+    caption = "Results of the DEA beanchmark for IonStar/MaxQuant/peptide.txt")
 ```
 
 
 ```{r shwoROCtestREsultsIonStarMQ}
 cap = "p-values for pairwise comparsions of $pAUC_{10}$, for *msqrob2*, *proDA* and *prolfqua* for IonStar MaxQuant data."
-knitr::kable(tibble::tibble(pROC_test = names(tmp), p.value = round(tmp, digits = 2)),
-             format = "latex", caption = cap)
+knitr::kable(tibble::tibble(pROC_test = names(tmp), p.value = round(tmp, digits = 2)), caption = cap)
 
 ```
 
@@ -151,25 +154,7 @@ The Rmarkdown file which generated these results, can be found here:
 ["DEA benchmark IonStar/FragPipeV14/combined_protein.tsv"](https://wolski.github.io/prolfquabenchmark/articles/Benchmark_cptac.html) 
 
 ```{r}
-getpath <- function(filN){
-    benchdir <- "../../inst/Benchresults"
-    bench_date <- Sys.getenv("BENCH_DATE", unset = "")
-    if (bench_date == "") {
-        dated <- sort(list.files(benchdir, pattern = "^[0-9]{8}$"), decreasing = TRUE)
-        bench_date <- if (length(dated) > 0) dated[1] else format(Sys.Date(), "%Y%m%d")
-    }
-    f1 <- file.path(benchdir, bench_date, filN)
-    if (!file.exists(f1)) {
-        f1 <- file.path(benchdir, filN)
-    }
-    if (!file.exists(f1)) {
-        f1 <- system.file("Benchresults", filN, package = "prolfquabenchmark")
-    }
-    message("getpath: ", f1)
-    stopifnot(file.exists(f1))
-    return(f1)
-}
-CPTACBenchmarks <- readRDS(getpath("CPTAC_Benchmark.RDS"))
+CPTACBenchmarks <- readRDS("Benchresults/CPTAC_Benchmark.RDS")
 mrob <- CPTACBenchmarks$benchmark_msqrob$pAUC_summaries()$ftable$content
 mrob$package <- "msqrob2"
 proda <- CPTACBenchmarks$benchmark_proDA$pAUC_summaries()$ftable$content
@@ -188,8 +173,7 @@ all$what[all$what == "logFC"] <- "diff"
 all$contrast <- NULL
 all |> dplyr::relocate(package, .before = "AUC") |> dplyr::arrange(what) |> 
   knitr::kable(digits = 1,
-               caption = "Results of the DEA beanchmark for CPTAC/MaxQuant/peptide.txt", 
-               format = "latex")
+               caption = "Results of the DEA beanchmark for CPTAC/MaxQuant/peptide.txt")
 
 ```
 
@@ -230,7 +214,6 @@ We observe that for this benchmark data, we can not reject the null hypothesis t
 ```{r shwoROCtestREsultsCPTAC}
 cap = "p-values for pairwise comparsions of $pAUC_{10}$, for *msqrob2*, *proDA* and *prolfqua* CPTAC/MaxQuant/peptide.txt data."
 knitr::kable(tibble::tibble(pROC_test = names(tmp), p.value = round(tmp, digits = 2)),
-             format = "latex",
              caption = cap)
 
 ```
@@ -245,7 +228,7 @@ Since we are using the 'combined_protein.tsv' as input, comparison with neither 
 
 
 ```{r FragPipe}
-FragPipeBenchmarks <- readRDS(getpath("FragPipev14_comb_prot.RDS"))
+FragPipeBenchmarks <- readRDS("Benchresults/FragPipev14_comb_prot.RDS")
 proda <- FragPipeBenchmarks$benchmark_proDA$pAUC_summaries()$ftable$content
 proda$package <- "proDA"
 prolfqua <- FragPipeBenchmarks$benchmark_prolfqua$pAUC_summaries()$ftable$content
@@ -260,8 +243,7 @@ ISFPprot <- ISFPprot |>
 ISFPprot$contrast <- NULL
 ISFPprot |> dplyr::relocate(package, .before = "AUC") |> dplyr::arrange(what) |>
   knitr::kable(digits = 1,
-               caption = "Results of the DEA beanchmark for IonStar/FragPipeV14/MSstats.tsv",
-               format = "latex")
+               caption = "Results of the DEA beanchmark for IonStar/FragPipeV14/MSstats.tsv")
 
 ```
 
@@ -296,7 +278,6 @@ Table \@ref(tab:shwoROCtestREsultsFRAGPIPE) shows the results of the Bootstrap t
 ```{r shwoROCtestREsultsFRAGPIPE}
 cap = "p-values for pairwise comparsions of $pAUC_{10}$, for *proDA* and *prolfqua* CPTAC/MaxQuant data."
 knitr::kable(tibble::tibble(pROC_test = names(tmp), p.value = round(tmp, digits = 2)),
-             format = "latex",
              caption = cap)
 
 ```
@@ -311,7 +292,7 @@ Supplementary Figure \@ref(fig:plotFragPipebarplot) shows the partial area under
 
 
 ```{r laodResutls, message=FALSE}
-allB <- readRDS(getpath("FragPipev14_comb_MSStats.RDS"))
+allB <- readRDS("Benchresults/FragPipev14_comb_MSStats.RDS")
 ```
 
 ```{r nrcomp, fig.cap= "Number of comparisons for each method for IonStar/FragPipeV14/MSstats.tsv data."}
@@ -374,13 +355,12 @@ ISFPmsstats$what[ISFPmsstats$what == "Tvalue"] <- "t_statistic"
 
 ISFPmsstats <- ISFPmsstats |> dplyr::filter(contrast == "all")
 ISFPmsstats$contrast <- NULL
-ISFPmsstats <- dplyr::relocate(ISFPmsstats, package, .before="AUC") |> dplyr::arrange(ISFPmsstats) 
+ISFPmsstats <- dplyr::relocate(ISFPmsstats, package, .before="AUC") |> dplyr::arrange(what)
 
 ISFPmsstats |> 
   knitr::kable(
     digits = 1,
-    caption = "Results of the DEA beanchmark for IonStar/FragPipeV14/MSstats.tsv",
-    format = "latex")
+    caption = "Results of the DEA beanchmark for IonStar/FragPipeV14/MSstats.tsv")
 
 ggplot2::ggplot(ISFPmsstats, ggplot2::aes(x = package, y = pAUC_10)) +
   ggplot2::geom_bar(stat = "identity") +
@@ -420,7 +400,7 @@ ggplot2::ggplot(tmp, ggplot2::aes(x=package, y = pAUC_10, fill = software))+
 
 ```{r roctestFPMaxQuant, include = TRUE, eval = TRUE}
 allBenchmarks <- readRDS("allBenchmarks.RDS")
-allB <- readRDS(getpath("FragPipev14_comb_MSStats.RDS"))
+allB <- readRDS("Benchresults/FragPipev14_comb_MSStats.RDS")
 
 ttprolfquaMQ <- allBenchmarks$benchmark_merged$data()
 ddprolfquaMQp.val <- pROC::roc(ttprolfquaMQ$TP, ttprolfquaMQ$scaled.p.value, partial.auc = c(1, 0.9))
@@ -440,8 +420,7 @@ tmp <- c(MQ_vs_FP_scaled.p.value = pROC::roc.test(ddprolfquaMQp.val,ddprolfquaFP
 
 ```{r shwoROCtestMQandFP}
 cap = "p-values for pairwise comparsions of $pAUC_{10}$ for MaxQuant and FragPipe based DEA analysis with prolfqua. We compared the pAUC for the difference estimates (diff) and for the scaled.p.values."
-knitr::kable(tibble::tibble(pROC_test = names(tmp), p.value = round(tmp, digits = 2)),
-             format = "latex", caption = cap)
+knitr::kable(tibble::tibble(pROC_test = names(tmp), p.value = round(tmp, digits = 2)), caption = cap)
 
 ```
 
@@ -451,28 +430,37 @@ knitr::kable(tibble::tibble(pROC_test = names(tmp), p.value = round(tmp, digits 
 The main text describes how we estimate the abundance at the detection limit $A_{LOD}$. 
 Supplementary Figure \@ref(fig:missignessHistogram) shows the distribution of the average abundance within a group for all proteins. The red density shows the distribution for those proteins without a missing value, and the olive, turquoise, and lilac density show for proteins with 1,2 and 3 missing values, respectively. We see that the proteins with three missing values have, on average lower abundances than those with no missing values. We are using the median of the proteins with a single observation per group; the lila density, as the $A_{LOD}$ estimate.
 
-```{r missignessHistogram, fig.cap= "Distribution of the average abundance within group a and c for all proteins. Each density are color coded depending the number of missing observations per protein in a group.", echo=FALSE}
-
-datadir <- file.path(find.package("prolfquadata") , "quantdata")
-inputMQfile <-  file.path(datadir,
-                          "MAXQuant_IonStar2018_PXD003881.zip")
+```{r prepareMissingness, eval=FALSE}
+# Regenerate the plotting data from the original IonStar MaxQuant inputs.
+datadir <- file.path(find.package("prolfquadata"), "quantdata")
+inputMQfile <- file.path(datadir, "MAXQuant_IonStar2018_PXD003881.zip")
 inputAnnotation <- file.path(datadir, "annotation_Ionstar2018_PXD003881.xlsx")
-mqdata <- list()
-
-mqdata$data <- prolfquapp::tidyMQ_Peptides(inputMQfile)
-mqdata$config <- prolfqua::create_config_MQ_peptide()
+peptides <- prolfquapp::tidyMQ_Peptides(inputMQfile)
 annotation <- readxl::read_xlsx(inputAnnotation)
-res <- dplyr::inner_join(mqdata$data, annotation, by = "raw.file")
-mqdata$config$table$factors[["dilution."]] = "sample"
-mqdata$config$table$factors[["run_Id"]] = "run_ID"
-mqdata$config$table$factorDepth <- 1
-mqdata$data <- prolfqua::setup_analysis(res, mqdata$config)
-lfqdata <- prolfqua::LFQData$new(mqdata$data, mqdata$config)
-lfqdata$data <- lfqdata$data |> 
-  dplyr::filter(dilution. == "a" | dilution. =="c")
-lfqdata$remove_small_intensities()
-bb <- lfqdata$get_Plotter()
-bb$missingness_histogram()
+config <- prolfqua::create_config_MQ_peptide()
+config$factors[["dilution."]] <- "sample"
+config$factors[["run_Id"]] <- "run_ID"
+config$factorDepth <- 1
+annotated <- dplyr::inner_join(annotation, peptides, by = "raw.file")
+lfq <- prolfqua::LFQData$new(prolfqua::setup_analysis(annotated, config), config)
+lfq$data <- dplyr::filter(lfq$data, dilution. %in% c("a", "c"))
+lfq$remove_small_intensities()
+density_data <- lfq$get_Plotter()$missigness_histogram()$data |>
+  dplyr::ungroup() |>
+  dplyr::select(dilution., isotope, nrNAs, mean_peptide.intensity)
+saveRDS(density_data, "Benchresults/IonStar_missingness.RDS")
+```
+
+```{r missignessHistogram, fig.cap="Distribution of the average abundance within groups a and c, coloured by the number of missing observations per protein."}
+density_data <- readRDS("Benchresults/IonStar_missingness.RDS")
+ggplot2::ggplot(
+  density_data,
+  ggplot2::aes(x = mean_peptide.intensity, fill = nrNAs, colour = nrNAs)
+) +
+  ggplot2::geom_density(alpha = 0.1, position = "identity", na.rm = TRUE) +
+  ggplot2::facet_grid(isotope ~ dilution.) +
+  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90, hjust = 1)) +
+  ggplot2::scale_x_log10()
 ```
 
 # Material S9: The probabilities produced by ROPECA are not p-values
@@ -496,19 +484,22 @@ avgAbd <- runif(nrPep)
 protein_Id <- sample(1:800, size = nrPep,
    replace = TRUE, prob = dexp(seq(0,5,length = 800)))
 
-testdata <- data.frame(contrast = "contrast1",
-   protein_Id = protein_Id,
-   peptide_Id = seq_len(nrPep),
-   diff = estimate,
-   statistic = qnorm(p.value / 2, lower.tail = FALSE) * sign(estimate),
-   p.value = p.value,
-   avgAbd = avgAbd)
-
-# ContrastsTable holds the peptide-level contrasts; ContrastsROPECA summarizes them per protein
-ropeca <- prolfqua::ContrastsROPECA$new(
-  prolfqua::ContrastsTable$new(testdata, subject_id = c("protein_Id", "peptide_Id"))
+testdata <- data.frame(
+  contrast = "contrast1",
+  protein_Id = protein_Id,
+  estimate = estimate,
+  pseudo_estimate = estimate,
+  p.value = p.value,
+  avgAbd = avgAbd
 )
-ropeca_res <- ropeca$get_contrasts()
+
+ropeca_res <- prolfqua::summary_ROPECA_median_p.scaled(
+  testdata,
+  subject_Id = "protein_Id",
+  estimate = "estimate",
+  p.value = "p.value",
+  max.n = 30
+)
 
 par(mfrow = c(1,3))
 hist(testdata$p.value, breaks = 20, xlab = "p-value", main = "")
@@ -523,14 +514,13 @@ The following code illustrates how to specify a model with two factors and an in
 
 To estimate treatment differences, we first specify the linear model that explains the observed protein abundances (transformedIntensities) using the explanatory variables `condition_` and `batch_` and the interaction term  `condition_:batch_`. Then, after fitting the model, we can estimate the treatment difference among the groups `Ethanol` and `Glucose` defined by the factor `condition` and similarly among the groups defined by `batch_`. Furthermore, we can examine differences between `Ethanol` and `Glucose` within each batch. We also can assess if these differences are the same or are different in both batches, i.e., if there is an interaction between condition and batch. We also show the code to compute the array of weights $c$ used to multiply the model coefficient $\beta$.
 
-```{r contrast2, eval = FALSE, echo = TRUE}
-# NOTE: data_Yeast2Factor was removed from prolfqua; showing code only
-Yeast2Factor <- prolfqua::prolfqua_data("data_Yeast2Factor")
-Yeast2Factor$data |> dplyr::select(condition_, batch_) |> dplyr::distinct()
+```{r contrast2, echo = TRUE}
+yeast <- readRDS("Benchresults/Yeast2Factor.RDS")
+yeast |> dplyr::select(condition_, batch_) |> dplyr::distinct()
 mlm <- prolfqua::strategy_lm(
   transformedIntensity ~ condition_ + batch_ + condition_:batch_
   )
-mm <- prolfqua::build_model(Yeast2Factor$data, mlm, subject_Id = "protein_Id")
+mm <- prolfqua::build_model(yeast, mlm, subject_Id = "protein_Id")
 
 Contrasts <- c(
 "diff_condition" = "condition_Ethanol - condition_Glucose",
@@ -541,15 +531,16 @@ Contrasts <- c(
   "`condition_Glucose:batch_p2691` - `condition_Ethanol:batch_p2691`",
 "diff_of_difference" = "diff_within_p2370 - diff_within_p2691")
 
-mC <- prolfqua::Contrasts$new(mm, Contrasts)$get_linfct(avg = FALSE)
+linfct <- prolfqua::linfct_from_model(mm$modelDF$linear_model[[1]], as_list = FALSE)
+mC <- prolfqua::linfct_matrix_contrasts(linfct, Contrasts)
 ## see Table 3 for content of mC
 ```
 
 Table \@ref(tab:contrcoefficient) shows weights $c$ for each of the five contrasts we specified.
 
-```{r contrcoefficient, eval = FALSE}
+```{r contrcoefficient}
 cap = "Weights $c$ for each of the contrasts (rows) which will be applied to the model parameter (columns)."
-knitr::kable(mC, caption = cap,format = "latex")
+knitr::kable(mC, caption = cap)
 ```
 
 Given the weights $c$ contrasts from model parameters obtained with *proDA*, or *msqrob2* can be estimated, which will enables us to implement adapters to *proDA* or *msqrob2*.
@@ -637,7 +628,7 @@ expression analysis such as linear (mixed effect) models and allows to
 specify multiple contrasts.
 
 
-```{r toc, echo=FALSE, fig.cap="(ref:toc)", out.width="\\textwidth"}
+```{r toc, echo=FALSE, fig.cap="(ref:toc)", out.width="100%"}
 knitr::include_graphics("graphics/prolfqua-toc.png")
 
 ```

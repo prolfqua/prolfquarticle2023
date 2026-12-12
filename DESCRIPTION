@@ -8,8 +8,8 @@ Authors@R: person(
     role = c("aut", "cre", "cph"),
     comment = c(ORCID = "0000-0002-6468-120X")
     )
-Description: Provides the manuscript source, figures, and saved benchmark
-    results used to reproduce the 2023 article introducing 'prolfqua'
+Description: Provides the manuscript and supplement sources, figures, and saved
+    benchmark results used to reproduce the 2023 article introducing 'prolfqua'
     (<doi:10.1021/acs.jproteome.2c00441>).
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -31,6 +31,7 @@ Suggests:
     lintr,
     pander,
     pkgdown,
+    pROC,
     prolfqua (>= 1.5.0),
     purrr,
     rcmdcheck,
