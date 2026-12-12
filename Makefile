@@ -1,37 +1,27 @@
-.PHONY: all paper supplement clean help
+.PHONY: all install-prolfqua paper clean help
 
-# Project root (where renv .Rprofile lives)
-PKG_ROOT := $(realpath ../..)
-ARTICLE_DIR := $(realpath .)
+# prolfqua 1.5.0: the last release with the Benchmark class whose objects Benchresults/ holds
+PROLFQUA_TAG := v.1.5.0
+PROLFQUA_URL := https://github.com/fgcz/prolfqua/archive/refs/tags/$(PROLFQUA_TAG).tar.gz
+LIB := $(CURDIR)/lib
 
-# Auto-detect latest dated benchmark directory, or override with: make paper BENCH_DATE=20260221
-BENCH_DATE ?= $(shell ls -1d $(PKG_ROOT)/inst/Benchresults/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9] 2>/dev/null | sort -r | head -1 | xargs basename)
-
-export BENCH_DATE
-
-all: paper supplement
+all: paper
 
 help:
-	@echo "MyArticle build targets:"
-	@echo ""
-	@echo "  make all              - build paper + supplement PDFs (default)"
-	@echo "  make paper            - render paper.Rmd to PDF"
-	@echo "  make supplement       - render prolfqua_supplement.Rmd to PDF"
+	@echo "  make install-prolfqua  - install prolfqua $(PROLFQUA_TAG) into lib/"
+	@echo "  make paper            - render paper.Rmd to paper.pdf with the prolfqua in lib/"
 	@echo "  make clean            - remove generated outputs"
-	@echo ""
-	@echo "  Override benchmark date:  make paper BENCH_DATE=20260221"
-	@echo "  Current BENCH_DATE: $(BENCH_DATE)"
 
-paper:
-	@echo "Building paper.Rmd with BENCH_DATE=$(BENCH_DATE)"
-	cd $(PKG_ROOT) && Rscript -e "rmarkdown::render('$(ARTICLE_DIR)/paper.Rmd')"
+$(LIB)/prolfqua/DESCRIPTION:
+	mkdir -p $(LIB) src
+	curl -fsSL $(PROLFQUA_URL) | tar -xz -C src
+	R_LIBS=$(LIB) R CMD INSTALL -l $(LIB) src/prolfqua-$(PROLFQUA_TAG) > install_prolfqua.log 2>&1
 
-supplement:
-	@echo "Building prolfqua_supplement.Rmd with BENCH_DATE=$(BENCH_DATE)"
-	cd $(PKG_ROOT) && Rscript -e "rmarkdown::render('$(ARTICLE_DIR)/prolfqua_supplement.Rmd')"
+install-prolfqua: $(LIB)/prolfqua/DESCRIPTION
+
+paper: install-prolfqua
+	R_LIBS=$(LIB) Rscript -e "rmarkdown::render('paper.Rmd')"
 
 clean:
 	rm -f paper.pdf paper.tex paper.log paper.html
-	rm -f prolfqua_supplement.pdf prolfqua_supplement.tex prolfqua_supplement.log prolfqua_supplement.html
-	rm -rf paper_files prolfqua_supplement_files
-	rm -rf _bookdown_files
+	rm -rf paper_files _bookdown_files

@@ -302,7 +302,7 @@ The code snippets in this section demonstrate how a DEA workflow can be implemen
 R.version.string; packageVersion("prolfqua")
 
 ## read MQ peptide.txt and annotation table
-startdata <- prolfqua::sim_lfq_data_peptide_config(n_proteins = 100)
+startdata <- prolfqua::sim_lfq_data_peptide_config(Nprot = 100)
 
 ## create R6 object
 lfqpep <- prolfqua::LFQData$new(startdata$data, startdata$config, setup = FALSE) 
@@ -393,18 +393,10 @@ The IonStar/MaxQuant dataset (see Methods) captures only the variance from the c
 ```{r readBenchmarkData}
 
 getpath <- function(filN){
-    benchdir <- "../../inst/Benchresults"
-    bench_date <- Sys.getenv("BENCH_DATE", unset = "")
-    if (bench_date == "") {
-        dated <- sort(list.files(benchdir, pattern = "^[0-9]{8}$"), decreasing = TRUE)
-        bench_date <- if (length(dated) > 0) dated[1] else format(Sys.Date(), "%Y%m%d")
-    }
-    f1 <- file.path(benchdir, bench_date, filN)
+    benchdir <- "Benchresults"
+    f1 <- file.path(benchdir, "20260223", filN)
     if (!file.exists(f1)) {
         f1 <- file.path(benchdir, filN)
-    }
-    if (!file.exists(f1)) {
-        f1 <- system.file("Benchresults", filN, package = "prolfquabenchmark")
     }
     message("getpath: ", f1)
     stopifnot(file.exists(f1))

@@ -3,3 +3,6 @@
 *.html
 *.log
 *_files/*
+lib/
+src/
+install_prolfqua.log
