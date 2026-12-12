@@ -1,0 +1,18 @@
+bibentry(
+  bibtype = "Article",
+  title = "prolfqua: A Comprehensive R-Package for Proteomics Differential Expression Analysis",
+  author = c(
+    person("Witold E.", "Wolski"),
+    person("Paolo", "Nanni"),
+    person("Jonas", "Grossmann"),
+    person("Maria", "d'Errico"),
+    person("Ralph", "Schlapbach"),
+    person("Christian", "Panse")
+  ),
+  journal = "Journal of Proteome Research",
+  year = "2023",
+  volume = "22",
+  number = "4",
+  pages = "1092--1104",
+  doi = "10.1021/acs.jproteome.2c00441"
+)

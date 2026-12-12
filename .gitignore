@@ -4,5 +4,15 @@
 *.log
 *_files/*
 lib/
-src/
-install_prolfqua.log
+
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.DS_Store
+/doc/
+/Meta/
+/docs/
+*.Rcheck/
+*.BiocCheck/
+prolfquarticle2023_*.tar.gz

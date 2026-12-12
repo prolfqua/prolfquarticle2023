@@ -1,0 +1,48 @@
+Package: prolfquarticle2023
+Type: Package
+Title: Reproduction Materials for the 2023 'prolfqua' Article
+Version: 0.1.0
+Authors@R: person(
+    "Witold", "Wolski",
+    email = "wew@fgcz.ethz.ch",
+    role = c("aut", "cre", "cph"),
+    comment = c(ORCID = "0000-0002-6468-120X")
+    )
+Description: Provides the manuscript source, figures, and saved benchmark
+    results used to reproduce the 2023 article introducing 'prolfqua'
+    (<doi:10.1021/acs.jproteome.2c00441>).
+License: MIT + file LICENSE
+Encoding: UTF-8
+URL: https://github.com/prolfqua/prolfquarticle2023
+BugReports: https://github.com/prolfqua/prolfquarticle2023/issues
+Depends: R (>= 4.1.0)
+Suggests:
+    BiocStyle,
+    bookdown,
+    covr,
+    curl,
+    devtools,
+    dplyr,
+    ggplot2,
+    ggpubr,
+    gridExtra,
+    kableExtra,
+    knitr,
+    lintr,
+    pander,
+    pkgdown,
+    prolfqua (>= 1.5.0),
+    purrr,
+    rcmdcheck,
+    rmarkdown,
+    roxygen2,
+    stringr,
+    testthat (>= 3.0.0),
+    tibble
+Remotes:
+    fgcz/prolfqua@v.1.5.0
+biocViews: Proteomics
+Config/testthat/edition: 3
+SystemRequirements: Pandoc and LaTeX (to render the paper)
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1
